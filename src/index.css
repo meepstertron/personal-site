@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+* {
+    font-family: "Lato", sans-serif;
+}
+
+h2 {
+    font-family: "Lexend", sans-serif;
+    font-weight: 400;
+}
+
+.terminal-screen,
+.terminal-screen * {
+    font-family: "DejaVu Sans Mono", "Liberation Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+.terminal-screen {
+    color: #000;
+    font-size: 14px;
+    line-height: 1.15;
+    padding: 8px 12px;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+}
+
+.terminal-line {
+    margin: 0;
+    white-space: pre;
+    font-variant-ligatures: none;
+}
+
+.terminal-input {
+    background-color: transparent;
+    border: none;
+    outline: none;
+    color: inherit;
+    font: inherit;
+}
