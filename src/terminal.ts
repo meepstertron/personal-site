@@ -5,7 +5,7 @@ interface VFile {
     children?: VFile[];
 }
 
-function getFile(fs: VFile, path: string) {
+export function getFile(fs: VFile, path: string) {
     let splitPath = path.split("/");
     let currentFile = fs;
     for (let i = 0; i < splitPath.length; i++) {
@@ -18,7 +18,7 @@ function getFile(fs: VFile, path: string) {
     return currentFile;
 }
 
-function makeFile(fs: VFile, path: string, content: string, type: "folder" | "file" ) {
+export function makeFile(fs: VFile, path: string, content: string, type: "folder" | "file" ) {
     const parts = path.split("/").filter(Boolean);
     if (parts.length === 0) return false;
 
@@ -94,12 +94,12 @@ export default class Terminal {
                             children: [
                                 {
                                     name: "Hackclub",
-                                    content: "redir:https://hackclub.com",
+                                    content: '{"redir": "https://hackclub.com","icon": "https://assets.hackclub.com/icon-rounded.svg"}',
                                     type: "link"
                                 },
                                 {
                                     name: "Github",
-                                    content: "redir:https://github.com/meepstertron",
+                                    content: '{"redir": "https://github.com/meepstertron","icon": "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/github/default.svg"}',
                                     type: "link"
                                 }
                             ]

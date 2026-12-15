@@ -70,7 +70,7 @@ export default function Window({ id, children, width1, height1, title, icon, rai
 
     return (
         <>
-            <div className="outline-2 rounded outline-[#E0E0E0] bg-white absolute flex flex-col" style={{ width: width, height: height, left: position.x+"px", top: position.y+"px" }} onMouseDown={handleMouseDownOnWindow}>
+            <div className="outline-2 rounded outline-[#E0E0E0] bg-white absolute flex flex-col pointer-events-auto" style={{ width: width, height: height, left: position.x+"px", top: position.y+"px" }} onMouseDown={handleMouseDownOnWindow}>
                 <div className="w-full h-5 shrink-0 outline-2 outline-[#E0E0E0] bg-white rounded flex flex-row items-center justify-between" onMouseDown={handleMouseDown} onPointerUp={handleMouseUp} onPointerMove={handlePointerMove}>
                     <div className="flex flex-row gap-1 text-xs items-center pointer-events-none  px-1">
                         <img src={icon} alt="" width="16" height="16" />

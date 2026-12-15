@@ -12,7 +12,7 @@ import AboutWindow from "./components/windows/about.tsx";
 import WhoAmIWindow from "./components/windows/whoami.tsx";
 import WhereAmIWindow from "./components/windows/whereami.tsx";
 import TerminalWindow from "./components/windows/terminal.tsx";
-import Terminal from "./terminal.ts";
+import Terminal, { getFile } from "./terminal.ts";
 
 
 function App() {
@@ -50,15 +50,36 @@ function App() {
           <img src={background} alt="background" className="absolute w-full h-full object-cover"/>
           <div className="w-full h-full">
               <div className="w-full h-full absolute pointer-events-none">
-                  <div className="w-full h-full grid-cols-10 grid-rows-10">
+                  <div className="w-full h-full grid-cols-10 grid-rows-10 p-2 pointer-events-auto">
 
+                    {getFile(terminalClass.fs, "/home/guest/Desktop")?.children?.map((file) => {
+                        
+                        if (file.type == "link") {
+                            const fileJson = JSON.parse(file.content ? file.content : "")
+                            return (
+                                <div className='flex flex-col items-center justify-center w-fit rounded p-2 hover:outline hover:outline-blue-600 hover:bg-blue-300/50 '>
+                                    <img src={fileJson.icon} alt="" width="48" />
+                                    <span>{file.name}</span>
+                                </div>
+                            )
+                        }
+                        
+                        
+                        
+                        return (
+                            <div className='flex flex-col items-center justify-center w-fit rounded p-2 hover:outline hover:outline-blue-600 hover:bg-blue-300/50 '>
+                                <img src="" alt="" width="48" />
+                                <span>{file.name}</span>
+                            </div>
+                        )
+                    })}
                   </div>
               </div>
-              <div className="w-screen h-screen absolute overflow-hidden">
+              <div className="w-screen h-screen absolute overflow-hidden pointer-events-none">
                   {windows.map((w) => {
                       const Component = w.content;
 
-                      return(<Window key={w.id} id={w.id} title={w.title} width1={w.width} height1={w.height} raiseToTop={raiseToTop} icon={w.icon} initPosition={w.position ? w.position : {x:100, y:100}}>{Component ? <Component terminalClass={terminalClass} /> : <p>Empty window</p>}</Window>);
+                      return(<Window key={w.id} id={w.id} title={w.title} width1={w.width} height1={w.height} raiseToTop={raiseToTop} icon={w.icon} initPosition={w.position ? w.position : {x:100, y:100}} close={closeWindow}>{Component ? <Component terminalClass={terminalClass} /> : <p>Empty window</p>}</Window>);
 
                   })}
               </div>
