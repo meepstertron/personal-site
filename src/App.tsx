@@ -5,25 +5,43 @@ import InformationIcon from "./assets/Icon=Information.png"
 import TerminalIcon from "./assets/Icon=Terminal.png"
 import GithubIcon from "./assets/github.png"
 import UserStarIcon from "./assets/Icon=user-star.png"
+import FolderIcon from "./assets/Icon=Folder.png"
+import FileIcon from "./assets/Icon=File.png"
+import ImageIcon from "./assets/Icon=Image.png"
 import {BatteryCharging, BatteryFull, Globe, Sparkles, Volume2} from "lucide-react";
 import Window from "./components/window.tsx";
-import {useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import AboutWindow from "./components/windows/about.tsx";
 import WhoAmIWindow from "./components/windows/whoami.tsx";
 import WhereAmIWindow from "./components/windows/whereami.tsx";
 import TerminalWindow from "./components/windows/terminal.tsx";
-import Terminal, { getFile } from "./terminal.ts";
+import Terminal, {getFile, getPath} from "./terminal.ts";
+import FileBrowserWindow from "./components/windows/filebrowser.tsx";
+import ImageViewerWindow from "./components/windows/imageviewer.tsx";
 
 
 function App() {
+    const terminalClass = useRef(null);
+    if (!terminalClass.current) {
+        terminalClass.current = new Terminal();
+    }
+
     const [windows, setWindows] = useState([
 
         {id: "2", title: "Who am I?", width: 400, height: 200, content: WhoAmIWindow, icon: UserStarIcon, position: {x: 60, y: 75}},
-        {id: "3", title: "Where am I?", width: 400, height: 250, content: WhereAmIWindow, position: {x: 345, y: 400}},
-        {id: "4", title: "Terminal", width: 600, height: 400, content: TerminalWindow, icon: TerminalIcon, position: {x: 850, y: 30}},
+/*        {id: "3", title: "Where am I?", width: 400, height: 250, content: WhereAmIWindow, position: {x: 345, y: 400}},
+        {id: "4", title: "Terminal", width: 600, height: 400, content: TerminalWindow, icon: TerminalIcon, position: {x: 850, y: 30}},*/
+        {id: "5", title: "Image Viewer - Doodle.png", content: () => ImageViewerWindow(terminalClass.current, "/home/jan/Pictures/doodle.png"), width: 200, icon:ImageIcon}
     ])
 
-    const [terminalClass] = useState(() => new Terminal());
+
+
+    useEffect(() => {
+        // @ts-expect-error current is not null.
+        terminalClass.current.setWindows = setWindows;
+        // @ts-expect-error current is not null.
+        terminalClass.current.Windows = windows;
+    }, [setWindows]);
 
     const [startMenuOpen, setStartMenuOpen] = useState(false);
     const [systemPanelOpen, setSystemPanelOpen] = useState(false)
@@ -47,23 +65,62 @@ function App() {
 
   return (
       <div className="w-screen h-screen overflow-hidden">
+          <div className="flex items-center justify-center absolute w-full h-full">
+              <div className="bg-black w-screen h-screen absolute z-100 flex text-center justify-center items-center tvOffFX" style={{display: terminalClass.current.powerState ? "none" : "flex"}}>
+                  <p className="text-orange-500 blur-[0.75px] fadeInFX">It is now safe to turn off the computer.</p>
+              </div>
+          </div>
           <img src={background} alt="background" className="absolute w-full h-full object-cover"/>
           <div className="w-full h-full">
               <div className="w-full h-full absolute pointer-events-none">
                   <div className="w-full h-full grid-cols-10 grid-rows-10 p-2 pointer-events-auto">
 
-                    {getFile(terminalClass.fs, "/home/guest/Desktop")?.children?.map((file) => {
+                    {getFile(terminalClass.current.fs, "/home/guest/Desktop")?.children?.map((file) => {
                         
                         if (file.type == "link") {
                             const fileJson = JSON.parse(file.content ? file.content : "")
                             return (
-                                <div className='flex flex-col items-center justify-center w-fit rounded p-2 hover:outline hover:outline-blue-600 hover:bg-blue-300/50 '>
-                                    <img src={fileJson.icon} alt="" width="48" />
+                                <a className='flex flex-col items-center justify-center w-fit rounded p-2 hover:outline hover:outline-blue-600 hover:bg-blue-300/50 ' href={fileJson.redir} target="_blank">
+                                    <div>
+                                        <span className="text-white relative top-14">↗</span>
+                                        <img src={fileJson.icon} alt="" width="48" />
+
+                                    </div>
+
                                     <span>{file.name}</span>
-                                </div>
+                                </a>
                             )
                         }
-                        
+
+                        if (file.type == "folder") {
+                            return (
+                                <button className='flex flex-col items-center justify-center w-fit rounded p-2 hover:outline hover:outline-blue-600 hover:bg-blue-300/50 cursor-pointer' onClick={() => {
+
+                                    const path = getPath(terminalClass.current.fs, file);
+                                    if (!path) return;
+
+                                    const newWindow = {id: Math.random().toString(36).slice(2), title: "Files", width: 600, height: 400, content: () => FileBrowserWindow(terminalClass.current, path), icon: FolderIcon, position: {x: window.innerWidth/2 - 300, y: window.innerHeight/2 - 200}};
+
+                                    setWindows((prevWindows) => [...prevWindows, newWindow])
+                                    console.log(newWindow)
+
+                                }}>
+                                    <img src={FolderIcon} alt="" width="48" />
+                                    <span>{file.name}</span>
+                                </button>
+                            )
+                        }
+
+                        if (file.type == "file") {
+                            return (
+                                <button className="flex flex-col items-center justify-start w-24 shrink-0 rounded p-2 hover:outline hover:outline-blue-600 hover:bg-blue-300/50">
+                                    <img src={FileIcon} alt="" className="size-12 object-contain shrink-0" />
+                                    <span className="w-full text-center text-sm wrap-anywhere">
+                                        {file.name}
+                                    </span>
+                                </button>
+                            )
+                        }
                         
                         
                         return (
@@ -79,7 +136,7 @@ function App() {
                   {windows.map((w) => {
                       const Component = w.content;
 
-                      return(<Window key={w.id} id={w.id} title={w.title} width1={w.width} height1={w.height} raiseToTop={raiseToTop} icon={w.icon} initPosition={w.position ? w.position : {x:100, y:100}} close={closeWindow}>{Component ? <Component terminalClass={terminalClass} /> : <p>Empty window</p>}</Window>);
+                      return(<Window key={w.id} id={w.id} title={w.title} width1={w.width} height1={w.height} raiseToTop={raiseToTop} icon={w.icon} initPosition={w.position ? w.position : {x:100, y:100}} close={closeWindow}>{Component ? <Component terminalClass={terminalClass.current} /> : <p>Empty window</p>}</Window>);
 
                   })}
               </div>

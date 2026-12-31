@@ -37,3 +37,30 @@ h2 {
     color: inherit;
     font: inherit;
 }
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+    }
+}
+
+.fadeInFX {
+    opacity: 0;
+    animation: fadeIn 4s 2s forwards;
+}
+
+@keyframes tvScanOff {
+    from {
+        height: 10%;
+        width: 80%;
+    }
+    to {
+        height: 100%;
+        width: 100%;
+    }
+
+}
+
+.tvOffFX {
+    animation: tvScanOff 0.25s forwards;
+}
